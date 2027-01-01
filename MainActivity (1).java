@@ -1,97 +1,72 @@
 
-package com.example.contentproviderexample;
+package com.example.listviewexample;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
-import android.provider.ContactsContract;
-import android.content.ContentResolver;
-import android.widget.TextView;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
+
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
 
-    TextView txt;
+    ListView list;
+    ArrayAdapter<String> arrayAdapter;
+    ArrayList<String> arrayList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        txt = findViewById(R.id.txt);
+        // Finding ListView
+        list = findViewById(R.id.listview);
 
-        if (ActivityCompat.checkSelfPermission(
-                this, Manifest.permission.READ_CONTACTS)
-                != PackageManager.PERMISSION_GRANTED) {
+        // Creating ArrayList
+        arrayList = new ArrayList<>();
 
-            ActivityCompat.requestPermissions(
-                    this,
-                    new String[]{Manifest.permission.READ_CONTACTS},
-                    1);
-            return;
-        }
+        // Adding Data
+        arrayList.add("Apple");
+        arrayList.add("Mango");
+        arrayList.add("Guava");
+        arrayList.add("Banana");
+        arrayList.add("Pineapple");
+        arrayList.add("Kiwi");
 
-        // URI is for connecting Contact Database
-        Uri uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI;
+        // Creating Adapter with 4 Parameters
+        arrayAdapter = new ArrayAdapter<>(
+                MainActivity.this,
+                R.layout.custom,
+                R.id.c_t_data,
+                arrayList
+        );
 
-        // Projection is used for fetching columns
-        String[] projection = new String[] {
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
-                ContactsContract.CommonDataKinds.Phone.NUMBER
-        };
+        // Setting Data to Adapter
+        list.setAdapter(arrayAdapter);
 
-        // Selection is for selecting which data from fields
-        String selection =
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY
-                        + "='Hardik'";
+        // Listener on Clicked Item on List
+        list.setOnItemClickListener(
+                new AdapterView.OnItemClickListener() {
 
-        // Resolver is used to fetch data from ContentProvider
-        ContentResolver resolver = getContentResolver();
+            @Override
+            public void onItemClick(
+                    AdapterView<?> parent,
+                    View view,
+                    int position,
+                    long id) {
 
-        // Resolver query uses 5 parameters to make operation on data
-        Cursor res = resolver.query(
-                uri, projection, selection, null, null);
+                String item = parent.getItemAtPosition(position).toString();
 
-        if (res == null || res.getCount() == 0) {
-
-            Toast.makeText(
-                    this, "Records not found.",
-                    Toast.LENGTH_SHORT).show();
-
-        } else {
-
-            if (res.moveToFirst()) {
-                txt.setText(
-                        "Name: " + res.getString(0)
-                        + "\nPhone: " + res.getString(1)
-                );
+                Toast.makeText(
+                        MainActivity.this,
+                        item,
+                        Toast.LENGTH_SHORT
+                ).show();
             }
-        }
-
-        if (res != null) {
-            res.close();
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode,
-            String[] permissions,
-            int[] grantResults) {
-
-        super.onRequestPermissionsResult(
-                requestCode, permissions, grantResults);
-
-        if (requestCode == 1 &&
-                grantResults.length > 0 &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-
-            recreate();
-        }
+        });
     }
 }
